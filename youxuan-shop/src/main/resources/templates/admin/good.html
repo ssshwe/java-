@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品管理 - 优选商城后台</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .admin-nav {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #666;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background-color: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .add-goods-btn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .add-goods-btn:hover {
+            opacity: 0.8;
+        }
+
+        .goods-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .goods-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .goods-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .goods-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .goods-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .goods-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .goods-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .goods-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .goods-price {
+            color: #ff4757;
+            font-weight: bold;
+        }
+
+        .goods-url {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .goods-time {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            padding: 8px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.3s;
+        }
+
+        .btn-delete {
+            padding: 8px 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.3s;
+        }
+
+        .btn-edit:hover, .btn-delete:hover {
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-goods {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .empty-goods-icon {
+            font-size: 60px;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .empty-goods-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 500px;
+            max-width: 90%;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .modal-btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<!-- 头部导航 -->
+<div class="header" id="header">
+    <div class="container">
+        <div class="navbar">
+            <span class="navbar-brand">优选商城后台</span>
+            <div class="user-info" id="userInfo">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 商品管理 -->
+<div class="container">
+    <h1 class="admin-title">商品管理</h1>
+
+    <div class="admin-nav">
+        <div class="nav-tabs">
+            <button class="nav-tab" onclick="showTab('orders')">订单管理</button>
+            <button class="nav-tab active" onclick="showTab('goods')">商品管理</button>
+        </div>
+
+        <button class="add-goods-btn" onclick="openAddModal()">+ 上架新商品</button>
+
+        <div id="goodsContent">
+            <div class="loading">加载商品数据...</div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加商品模态框 -->
+<div id="addGoodModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeAddModal()">&times;</button>
+        <h2 class="modal-title">上架新商品</h2>
+
+        <form id="addGoodForm" class="modal-form">
+            <div class="form-group">
+                <label for="goodName" class="form-label">商品名称 *</label>
+                <input type="text" id="goodName" class="form-control" required>
+                <div class="error-message" id="nameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="goodPrice" class="form-label">商品价格 *</label>
+                <input type="number" id="goodPrice" class="form-control" step="0.01" min="0" required>
+                <div class="error-message" id="priceError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="goodImage" class="form-label">商品图片URL *</label>
+                <input type="text" id="goodImage" class="form-control" required
+                       placeholder="请输入图片链接，如：/static/images/product.jpg">
+                <div class="error-message" id="imageError"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="submit" class="modal-btn modal-btn-primary" id="submitBtn">上架商品</button>
+                <button type="button" class="modal-btn modal-btn-secondary"
+                        onclick="closeAddModal()">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 编辑商品模态框 -->
+<div id="editGoodModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        <h2 class="modal-title">编辑商品信息</h2>
+
+        <form id="editGoodForm" class="modal-form">
+            <input type="hidden" id="editGoodId">
+
+            <div class="form-group">
+                <label for="editGoodName" class="form-label">商品名称 *</label>
+                <input type="text" id="editGoodName" class="form-control" required>
+                <div class="error-message" id="editNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="editGoodPrice" class="form-label">商品价格 *</label>
+                <input type="number" id="editGoodPrice" class="form-control" step="0.01" min="0" required>
+                <div class="error-message" id="editPriceError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="editGoodImage" class="form-label">商品图片URL *</label>
+                <input type="text" id="editGoodImage" class="form-control" required
+                       placeholder="请输入图片链接，如：/static/images/product.jpg">
+                <div class="error-message" id="editImageError"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn modal-btn-primary" onclick="updateGood()">保存修改</button>
+                <button type="button" class="modal-btn modal-btn-secondary" onclick="closeEditModal()">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 全局变量
+    let isAdmin = false;
+    let isFormSubmitting = false; // 防止重复提交的标记
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        checkAdminStatus();
+        loadGoods();
+
+        // 绑定表单提交事件
+        const form = document.getElementById('addGoodForm');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await addGood();
+        });
+
+        // 重置所有事件绑定
+        resetAllEventListeners();
+    });
+
+    // 检查管理员状态
+    async function checkAdminStatus() {
+        try {
+            const response = await fetch('/user/query');
+            const data = await response.json();
+
+            if (data.loggedIn && data.isAdmin) {
+                isAdmin = true;
+                updateHeader(data.username);
+            } else {
+                // 不是管理员，跳转到首页
+                window.location.href = '/index.html';
+            }
+        } catch (error) {
+            console.error('检查管理员状态失败:', error);
+            window.location.href = '/index.html';
+        }
+    }
+
+    // 更新头部
+    function updateHeader(username) {
+        const userInfoDiv = document.getElementById('userInfo');
+        userInfoDiv.innerHTML = `
+                <span>管理员：${username}</span>
+                <a href=" " onclick="logout()" class="nav-link">退出</a >
+            `;
+    }
+
+    // 加载商品
+    async function loadGoods() {
+        try {
+            const response = await fetch('/good/list');
+            const data = await response.json();
+
+            if (data.success) {
+                renderGoods(data.data);
+            } else {
+                showEmptyGoods();
+            }
+        } catch (error) {
+            console.error('加载商品失败:', error);
+            showEmptyGoods();
+        }
+    }
+
+    // 渲染商品
+    function renderGoods(goods) {
+        const goodsContent = document.getElementById('goodsContent');
+
+        if (!goods || goods.length === 0) {
+            showEmptyGoods();
+            return;
+        }
+
+        // 按上架时间降序排序
+        goods.sort((a, b) => new Date(b.releaseTime) - new Date(a.releaseTime));
+
+        let html = `
+                <table class="goods-table">
+                    <thead>
+                        <tr>
+                            <th>商品信息</th>
+                            <th>价格</th>
+                            <th>图片URL</th>
+                            <th>上架时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+        goods.forEach(good => {
+            // 格式化时间
+            const releaseTime = new Date(good.releaseTime).toLocaleString();
+
+            html += `
+                    <tr id="goodRow-${good.id}">
+                        <td>
+                            <div class="goods-info">
+                                <img src="/static/${good.pictureUrl}" alt="${good.name}"
+                                class="goods-image"
+                                onerror="this.src='/static/images/default.jpg'">
+                                <div class="goods-name">${good.name}</div>
+                            </div>
+                        </td>
+                        <td class="goods-price">¥${good.price.toFixed(2)}</td>
+                        <td>
+                            <div class="goods-url" title="${good.pictureUrl}">
+                                ${good.pictureUrl}
+                            </div>
+                        </td>
+                        <td class="goods-time">${releaseTime}</td>
+                        <td class="action-buttons">
+                            <button class="btn-edit" onclick="editGood(${good.id})">编辑</button>
+                            <button class="btn-delete" onclick="deleteGood(${good.id})">删除</button>
+                        </td>
+                    </tr>
+                `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            `;
+
+        goodsContent.innerHTML = html;
+    }
+
+    // 显示空商品
+    function showEmptyGoods() {
+        const goodsContent = document.getElementById('goodsContent');
+        goodsContent.innerHTML = `
+                <div class="empty-goods">
+                    <div class="empty-goods-icon">📦</div>
+                    <div class="empty-goods-message">暂无商品，点击"上架新商品"添加</div>
+                </div>
+            `;
+    }
+
+    // 打开添加商品模态框
+    function openAddModal() {
+        document.getElementById('addGoodModal').style.display = 'flex';
+        // 重置表单和按钮状态
+        document.getElementById('addGoodForm').reset();
+        clearErrors();
+        resetSubmitButton();
+    }
+
+    // 关闭添加商品模态框
+    function closeAddModal() {
+        document.getElementById('addGoodModal').style.display = 'none';
+        document.getElementById('addGoodForm').reset();
+        clearErrors();
+        resetSubmitButton();
+    }
+
+    // 添加商品 - 主要函数
+    async function addGood() {
+        console.log('addGood 函数被调用', new Date().toISOString());
+
+        // 防止重复提交
+        if (isFormSubmitting) {
+            console.log('表单正在提交中，请稍候...');
+            return false;
+        }
+
+        const name = document.getElementById('goodName').value;
+        const price = document.getElementById('goodPrice').value;
+        const pictureUrl = document.getElementById('goodImage').value;
+
+        // 清空错误信息
+        clearErrors();
+
+        // 验证输入
+        let hasError = false;
+
+        if (!name) {
+            showError('nameError', '请输入商品名称');
+            hasError = true;
+        }
+
+        if (!price) {
+            showError('priceError', '请输入商品价格');
+            hasError = true;
+        } else if (parseFloat(price) <= 0) {
+            showError('priceError', '价格必须大于0');
+            hasError = true;
+        }
+
+        if (!pictureUrl) {
+            showError('imageError', '请输入图片URL');
+            hasError = true;
+        }
+
+        if (hasError) {
+            return false;
+        }
+
+        // 禁用提交按钮，防止重复提交
+        disableSubmitButton();
+
+        try {
+            // 使用 URL 编码格式
+            const response = await fetch('/good/admin/good/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}&pictureUrl=${encodeURIComponent(pictureUrl)}`
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert('商品上架成功！');
+                closeAddModal();
+                loadGoods(); // 重新加载商品列表
+            } else {
+                showError('nameError', data.message || '上架失败');
+                // 恢复按钮状态
+                resetSubmitButton();
+            }
+        } catch (error) {
+            console.error('上架商品失败:', error);
+            showError('nameError', '网络错误，请重试');
+            // 恢复按钮状态
+            resetSubmitButton();
+        }
+
+        return false;
+    }
+
+    // 禁用提交按钮
+    function disableSubmitButton() {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '处理中...';
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.cursor = 'not-allowed';
+        isFormSubmitting = true;
+    }
+
+    // 重置提交按钮状态
+    function resetSubmitButton() {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '上架商品';
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+        isFormSubmitting = false;
+    }
+
+    // // 编辑商品
+    // function editGood(goodId) {
+    //     // 这里可以实现编辑功能
+    //     alert('编辑功能开发中...');
+    // }
+    //
+    // // 删除商品
+    // async function deleteGood(goodId) {
+    //     if (!confirm('确定要删除这个商品吗？删除后不可恢复。')) {
+    //         return;
+    //     }
+    //
+    //     try {
+    //         // 这里需要调用删除商品的接口
+    //         // 由于任务书没有明确删除接口，这里只是示意
+    //         alert('删除功能开发中...');
+    //
+    //         // 如果后端有删除接口，可以这样调用：
+    //         // const response = await fetch(`/admin/good/delete/${goodId}`, {
+    //         //     method: 'DELETE'
+    //         // });
+    //         //
+    //         // const data = await response.json();
+    //         // if (data.success) {
+    //         //     alert('删除成功！');
+    //         //     loadGoods();
+    //         // }
+    //     } catch (error) {
+    //         console.error('删除商品失败:', error);
+    //         alert('删除失败，请重试');
+    //     }
+    // }
+    // 编辑商品 - 打开编辑模态框
+    function editGood(goodId) {
+        // 从当前商品列表中获取商品信息
+        const goodsContent = document.getElementById('goodsContent');
+        const row = goodsContent.querySelector(`#goodRow-${goodId}`);
+
+        if (!row) {
+            alert('商品信息获取失败');
+            return;
+        }
+
+        // 获取商品信息
+        const goodName = row.querySelector('.goods-name').textContent;
+        const goodPrice = row.querySelector('.goods-price').textContent.replace('¥', '');
+        const goodsUrl = row.querySelector('.goods-url').title || row.querySelector('.goods-url').textContent;
+
+        // 填充编辑表单
+        document.getElementById('editGoodId').value = goodId;
+        document.getElementById('editGoodName').value = goodName.trim();
+        document.getElementById('editGoodPrice').value = parseFloat(goodPrice);
+        document.getElementById('editGoodImage').value = goodsUrl;
+
+        // 显示编辑模态框
+        document.getElementById('editGoodModal').style.display = 'flex';
+    }
+
+    // 删除商品
+    async function deleteGood(goodId) {
+        if (!confirm('确定要删除这个商品吗？删除后商品将不再显示，但订单中的记录会保留。')) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/good/admin/good/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `id=${goodId}`
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert('商品删除成功！');
+                loadGoods(); // 重新加载商品列表
+            } else {
+                alert('删除失败: ' + data.message);
+            }
+        } catch (error) {
+            console.error('删除商品失败:', error);
+            alert('删除失败，请重试');
+        }
+    }
+
+    // 更新商品信息
+    async function updateGood() {
+        const id = document.getElementById('editGoodId').value;
+        const name = document.getElementById('editGoodName').value;
+        const price = document.getElementById('editGoodPrice').value;
+        const pictureUrl = document.getElementById('editGoodImage').value;
+
+        // 清空错误信息
+        clearEditErrors();
+
+        // 验证输入
+        let hasError = false;
+
+        if (!name) {
+            showEditError('editNameError', '请输入商品名称');
+            hasError = true;
+        }
+
+        if (!price) {
+            showEditError('editPriceError', '请输入商品价格');
+            hasError = true;
+        } else if (parseFloat(price) <= 0) {
+            showEditError('editPriceError', '价格必须大于0');
+            hasError = true;
+        }
+
+        if (!pictureUrl) {
+            showEditError('editImageError', '请输入图片URL');
+            hasError = true;
+        }
+
+        if (hasError) {
+            return;
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('name', name);
+            formData.append('price', price);
+            formData.append('pictureUrl', pictureUrl);
+
+            const response = await fetch('/good/admin/good/update', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert('商品修改成功！');
+                closeEditModal();
+                loadGoods(); // 重新加载商品列表
+            } else {
+                showEditError('editNameError', data.message || '修改失败');
+            }
+        } catch (error) {
+            console.error('修改商品失败:', error);
+            showEditError('editNameError', '网络错误，请重试');
+        }
+    }
+
+    // 显示编辑错误信息
+    function showEditError(elementId, message) {
+        const element = document.getElementById(elementId);
+        element.textContent = message;
+        element.style.display = 'block';
+    }
+
+    // 清空编辑错误信息
+    function clearEditErrors() {
+        const errors = document.querySelectorAll('#editGoodForm .error-message');
+        errors.forEach(error => {
+            error.textContent = '';
+            error.style.display = 'none';
+        });
+    }
+
+    // 关闭编辑模态框
+    function closeEditModal() {
+        document.getElementById('editGoodModal').style.display = 'none';
+        document.getElementById('editGoodForm').reset();
+        clearEditErrors();
+    }
+
+    // 显示错误信息
+    function showError(elementId, message) {
+        const element = document.getElementById(elementId);
+        element.textContent = message;
+        element.style.display = 'block';
+    }
+
+    // 清空错误信息
+    function clearErrors() {
+        const errors = document.querySelectorAll('.error-message');
+        errors.forEach(error => {
+            error.textContent = '';
+            error.style.display = 'none';
+        });
+    }
+
+    // 切换标签页
+    function showTab(tabName) {
+        if (tabName === 'orders') {
+            window.location.href = 'order.html';
+        } else if (tabName === 'goods') {
+            // 当前页面，无需跳转
+        }
+    }
+
+    // 退出登录
+    async function logout() {
+        try {
+            const response = await fetch('/user/logout');
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.href = '/index.html';
+            }
+        } catch (error) {
+            console.error('退出失败:', error);
+        }
+    }
+
+    // 重置所有事件监听器，防止重复绑定
+    function resetAllEventListeners() {
+        // 移除可能存在的重复事件绑定
+        const form = document.getElementById('addGoodForm');
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+
+        // 重新绑定事件
+        const newSubmitBtn = document.getElementById('submitBtn');
+        newSubmitBtn.onclick = null;
+
+        // 重新绑定表单提交事件
+        document.getElementById('addGoodForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await addGood();
+        });
+    }
+</script>
+</body>
+</html>

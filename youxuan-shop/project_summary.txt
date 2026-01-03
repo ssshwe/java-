@@ -1,0 +1,268 @@
+# Java优选商城项目总结
+
+## 1. 项目概述
+Java优选商城是一个基于Spring Boot框架开发的简单电商系统，实现了用户注册登录、商品浏览、购物车管理、订单处理和管理员后台等核心功能。
+
+## 2. 技术栈
+- **后端框架**：Spring Boot 4.0.0
+- **ORM框架**：MyBatis 4.0.0
+- **前端模板**：Thymeleaf
+- **数据库**：MySQL
+- **构建工具**：Maven
+- **开发语言**：Java 17
+
+## 3. 目录结构
+```
+youxuan-shop/
+├── src/
+│   ├── main/
+│   │   ├── java/com/yxshop/
+│   │   │   ├── config/          # 配置类
+│   │   │   ├── controller/      # 控制器
+│   │   │   ├── entity/          # 实体类
+│   │   │   ├── interceptor/     # 拦截器
+│   │   │   ├── mapper/          # Mapper接口
+│   │   │   ├── service/         # 服务层
+│   │   │   └── Application.java # 应用入口
+│   │   └── resources/           # 资源文件
+│   │       ├── mapper/          # MyBatis映射文件
+│   │       ├── static/          # 静态资源
+│   │       ├── templates/       # 模板文件
+│   │       └── application.properties # 配置文件
+│   └── test/                    # 测试代码
+├── pom.xml                      # Maven依赖配置
+└── project_summary.txt          # 项目总结
+```
+
+## 4. 核心功能模块
+
+### 4.1 用户管理模块
+- **用户注册**：支持新用户注册，包含用户名、密码和地址信息
+- **用户登录**：支持用户名密码登录，登录状态保存在Session中
+- **登录状态查询**：提供API查询当前登录状态
+- **用户退出**：支持用户安全退出
+
+### 4.2 商品管理模块
+- **商品列表**：展示所有上架商品
+- **商品详情**：查看商品详细信息
+- **管理员功能**：
+  - 上架新商品
+  - 修改商品信息
+  - 删除商品（逻辑删除）
+
+### 4.3 购物车模块
+- **添加商品**：将商品加入购物车，支持指定数量
+- **购物车列表**：查看购物车中的所有商品
+- **移除商品**：从购物车中移除指定商品
+- **清空购物车**：下单后自动清空购物车
+
+### 4.4 订单管理模块
+- **创建订单**：从购物车创建订单
+- **订单列表**：查看用户的所有订单
+- **订单详情**：查看订单包含的商品信息
+- **管理员功能**：
+  - 查看所有订单
+  - 发货处理
+
+## 5. 数据库设计
+
+### 5.1 实体类
+
+#### User（用户）
+```java
+@Data
+public class User {
+    private Integer id;
+    private String name;
+    private String password;
+    private String address;
+    private Boolean isAdmin;
+    private LocalDateTime createdTime;
+}
+```
+
+#### Good（商品）
+```java
+@Data
+public class Good {
+    private Integer id;
+    private String name;
+    private BigDecimal price;
+    private String pictureUrl;
+    private LocalDateTime releaseTime;
+    private Boolean isDeleted;
+}
+```
+
+#### CartItem（购物车项）
+```java
+@Data
+public class CartItem {
+    private Integer id;
+    private Integer userId;
+    private Integer goodId;
+    private Integer quantity;
+    private String goodName;
+    private BigDecimal goodPrice;
+    private String pictureUrl;
+}
+```
+
+#### Order（订单）
+```java
+@Data
+public class Order {
+    private Integer id;
+    private Integer userId;
+    private LocalDateTime orderTime;
+    private BigDecimal totalAmount;
+    private Boolean status; // false:未发货, true:已发货
+    private String address;
+    private String userName; // 关联查询用
+}
+```
+
+#### OrderGood（订单商品关联）
+```java
+@Data
+public class OrderGood {
+    private Integer orderId;
+    private Integer goodId;
+    private Integer purchaseQuantity;
+    private String goodName;
+    private BigDecimal goodPrice;
+    private String goodPictureUrl;
+    
+    // 计算小计
+    public BigDecimal getSubtotal() {
+        if (goodPrice != null && purchaseQuantity != null) {
+            return goodPrice.multiply(BigDecimal.valueOf(purchaseQuantity));
+        }
+        return BigDecimal.ZERO;
+    }
+}
+```
+
+### 5.2 数据库表关系
+- **User**（1）---（N）**CartItem**
+- **User**（1）---（N）**Order**
+- **Order**（1）---（N）**OrderGood**
+- **Good**（1）---（N）**OrderGood**
+
+## 6. API接口设计
+
+### 6.1 用户相关API
+| 请求方法 | 接口路径 | 功能描述 |
+|---------|---------|---------|
+| GET | /user/query | 查询登录状态 |
+| POST | /user/login | 用户登录 |
+| POST | /user/register | 用户注册 |
+| GET | /user/logout | 用户退出 |
+| GET | /user/getAddress | 获取收货地址 |
+
+### 6.2 商品相关API
+| 请求方法 | 接口路径 | 功能描述 |
+|---------|---------|---------|
+| GET | /good/list | 获取商品列表 |
+| POST | /admin/good/add | 上架新商品（管理员） |
+| GET | /admin/good/list | 显示上架商品（管理员） |
+| POST | /admin/good/delete | 删除商品（管理员） |
+| POST | /admin/good/update | 修改商品信息（管理员） |
+
+### 6.3 购物车相关API
+| 请求方法 | 接口路径 | 功能描述 |
+|---------|---------|---------|
+| POST | /cart/add | 加入购物车 |
+| GET | /cart/list | 浏览购物车 |
+| POST | /cart/remove | 从购物车移除商品 |
+
+### 6.4 订单相关API
+| 请求方法 | 接口路径 | 功能描述 |
+|---------|---------|---------|
+| POST | /order/add | 提交订单 |
+| GET | /order/detail | 获取订单详情 |
+| GET | /order/list | 获取订单列表 |
+| POST | /order/admin/order/deliver | 发货处理（管理员） |
+
+## 7. 业务流程
+
+### 7.1 用户注册流程
+1. 用户提交注册信息（用户名、密码、地址）
+2. 系统检查用户名是否已存在
+3. 如不存在，创建新用户记录，默认设置为普通用户
+4. 返回注册结果
+
+### 7.2 商品购买流程
+1. 用户浏览商品列表
+2. 选择商品加入购物车
+3. 进入购物车确认商品和数量
+4. 提交订单
+5. 系统生成订单记录，清空购物车
+6. 返回下单结果
+
+### 7.3 订单处理流程
+1. 用户创建订单后，订单状态为"未发货"
+2. 管理员查看所有订单
+3. 管理员对订单进行发货处理
+4. 订单状态更新为"已发货"
+5. 用户可查看订单状态变化
+
+## 8. 系统架构特点
+
+1. **分层架构**：严格遵循MVC设计模式，分为Controller、Service、Mapper和Entity层
+2. **依赖注入**：使用Spring框架的依赖注入机制，降低组件耦合度
+3. **事务管理**：关键业务（如订单创建）使用声明式事务管理
+4. **RESTful API**：大部分接口采用RESTful设计风格
+5. **拦截器机制**：实现了登录拦截器，保护需要登录的资源
+6. **模板渲染**：使用Thymeleaf模板引擎渲染前端页面
+
+## 9. 项目启动与配置
+
+### 9.1 配置文件（application.properties）
+```properties
+# 应用名称
+spring.application.name=youxuan-shop
+
+# 服务器配置
+server.port=8080
+server.servlet.context-path=/
+
+# 数据库配置
+spring.datasource.url=jdbc:mysql://localhost:3306/youxuan_shop?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+spring.datasource.username=root
+spring.datasource.password=root
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# MyBatis配置
+mybatis.mapper-locations=classpath:mapper/*.xml
+mybatis.type-aliases-package=com.yxshop.entity
+mybatis.configuration.map-underscore-to-camel-case=true
+```
+
+### 9.2 启动方式
+1. 确保MySQL数据库已启动，创建名为`youxuan_shop`的数据库
+2. 使用Maven构建项目：`mvn clean package`
+3. 运行应用：`java -jar target/youxuan-shop-0.0.1-SNAPSHOT.jar`
+4. 访问应用：`http://localhost:8080`
+
+## 10. 总结
+
+Java优选商城项目实现了一个简单但完整的电商系统，包含了用户管理、商品管理、购物车和订单处理等核心功能。系统采用了Spring Boot + MyBatis的技术栈，具有良好的分层架构和可扩展性。该项目适合作为Java Web开发的学习案例，展示了如何使用现代Java框架构建一个完整的Web应用。
+
+系统的主要优势：
+1. 代码结构清晰，易于理解和维护
+2. 功能完整，涵盖了电商系统的核心流程
+3. 采用了主流的Java开发技术栈
+4. 实现了前后端分离的API设计
+5. 包含了管理员后台功能
+
+系统的改进空间：
+1. 密码加密存储
+2. 添加商品分类功能
+3. 实现订单支付功能
+4. 添加用户评价功能
+5. 实现商品搜索功能
+6. 添加购物车商品数量修改功能
+7. 实现商品库存管理
+
+通过对该项目的学习和扩展，可以深入理解Java Web开发的核心概念和实践，为构建更复杂的电商系统打下基础。

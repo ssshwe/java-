@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 优选商城后台</title>
+    <style>
+        /* 重置和基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* 后台头部 */
+        .admin-header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-logo {
+            font-size: 1.8rem;
+        }
+
+        .admin-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 侧边栏 */
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 64px);
+        }
+
+        .admin-sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            padding: 24px 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #555;
+        }
+
+        .menu-item:hover {
+            background-color: #f5f5f5;
+            color: #1a237e;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(26, 35, 126, 0.1) 0%, transparent 100%);
+            color: #1a237e;
+            border-left: 4px solid #1a237e;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            font-size: 1.2rem;
+        }
+
+        /* 主内容区 */
+        .admin-main {
+            flex: 1;
+            padding: 24px;
+        }
+
+        .content-header {
+            margin-bottom: 24px;
+        }
+
+        .content-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a237e;
+            margin-bottom: 8px;
+        }
+
+        .content-subtitle {
+            color: #666;
+        }
+
+        /* 订单表格 */
+        .order-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .order-table th {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .order-table td {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-table tr:hover {
+            background-color: #f9fafc;
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        /* 操作按钮 */
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .empty-desc {
+            color: #adb5bd;
+            margin-bottom: 30px;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1a237e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a237e;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* 商品列表 */
+        .goods-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            background: #f9fafc;
+        }
+
+        .goods-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-right: 16px;
+        }
+
+        .goods-info {
+            flex: 1;
+        }
+
+        .goods-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .goods-detail {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .menu-item {
+                padding: 12px 16px;
+            }
+
+            .order-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 后台头部 -->
+<div class="admin-header">
+    <div class="admin-brand">
+        <div class="admin-logo">⚙️</div>
+        <div class="admin-title">优选商城后台</div>
+    </div>
+
+    <div class="admin-user" id="adminUser">
+        <!-- 动态填充 -->
+    </div>
+</div>
+
+<!-- 后台主体 -->
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <div class="admin-sidebar">
+        <ul class="sidebar-menu">
+            <li class="menu-item active" onclick="loadOrders()">
+                <span class="menu-icon">📦</span>
+                <span>订单管理</span>
+            </li>
+            <li class="menu-item" onclick="window.location.href='good.html'">
+                <span class="menu-icon">🛍️</span>
+                <span>商品管理</span>
+            </li>
+            <li class="menu-item" onclick="window.location.href='/index.html'">
+                <span class="menu-icon">🏪</span>
+                <span>返回商城</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="admin-main">
+        <div class="content-header">
+            <h1 class="content-title">订单管理</h1>
+            <p class="content-subtitle">管理所有用户的订单信息</p >
+        </div>
+
+        <!-- 订单列表 -->
+        <div id="orderTableContainer">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>正在加载订单数据...</p >
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 订单详情模态框 -->
+<div class="modal" id="orderDetailModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">订单详情</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- 订单详情内容 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== 全局变量 ==========
+    let currentAdmin = null;
+    let ordersData = [];
+
+    // ========== 页面初始化 ==========
+    document.addEventListener('DOMContentLoaded', async function() {
+        console.log('管理员后台页面加载完成');
+
+        // 1. 检查管理员登录状态
+        const isAdminLoggedIn = await checkAdminLogin();
+
+        if (isAdminLoggedIn) {
+            // 2. 加载订单数据
+            await loadOrders();
+        } else {
+            // 如果不是管理员，跳转到首页
+            alert('请使用管理员账号登录');
+            window.location.href = '/login.html';
+        }
+    });
+
+    // ========== 检查管理员登录状态 ==========
+    async function checkAdminLogin() {
+        try {
+            console.log('检查管理员登录状态...');
+            const response = await fetch('/user/query');
+            const data = await response.json();
+
+            console.log('登录状态响应:', data);
+
+            if (data.loggedIn && data.isAdmin) {
+                currentAdmin = {
+                    name: data.username
+                };
+
+                // 更新管理员信息显示
+                updateAdminInfo();
+
+                return true;
+            } else {
+                // 不是管理员或未登录
+                return false;
+            }
+        } catch (error) {
+            console.error('检查登录状态失败:', error);
+            return false;
+        }
+    }
+
+    // ========== 更新管理员信息 ==========
+    function updateAdminInfo() {
+        const adminUserDiv = document.getElementById('adminUser');
+
+        if (currentAdmin) {
+            adminUserDiv.innerHTML = `
+                    <div class="admin-info">
+                        <div class="admin-avatar">${currentAdmin.name.charAt(0).toUpperCase()}</div>
+                        <span>管理员：${currentAdmin.name}</span>
+                    </div>
+                    <button class="logout-btn" onclick="adminLogout()">退出</button>
+                `;
+        }
+    }
+
+    // ========== 加载订单数据 ==========
+    async function loadOrders() {
+        const container = document.getElementById('orderTableContainer');
+
+        try {
+            console.log('正在加载管理员订单数据...');
+
+            // 显示加载中
+            container.innerHTML = `
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>正在加载订单数据...</p >
+                    </div>
+                `;
+
+            const response = await fetch('/admin/order/list');
+            const data = await response.json();
+
+            console.log('订单数据响应:', data);
+
+            if (data.success) {
+                ordersData = data.data || [];
+
+                if (ordersData.length > 0) {
+                    displayOrdersTable(ordersData);
+                } else {
+                    displayNoOrders();
+                }
+            } else {
+                displayError(data.message || '加载失败');
+            }
+        } catch (error) {
+            console.error('加载订单失败:', error);
+            displayError('网络错误，请稍后重试');
+        }
+    }
+    // ========== 显示订单表格 ==========
+    function displayOrdersTable(orders) {
+        const container = document.getElementById('orderTableContainer');
+
+        let html = `
+                <div class="order-table-container">
+                    <div style="padding: 16px; background: #f8f9fa; border-bottom: 1px solid #e0e0e0;">
+                        <strong>共 ${orders.length} 个订单</strong>
+                        <button onclick="refreshOrders()" style="margin-left: 16px; padding: 6px 12px; background: #1a237e; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            刷新
+                        </button>
+                    </div>
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>用户</th>
+                                <th>下单时间</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                                <th>地址</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+        orders.forEach(order => {
+            const orderTime = order.orderTime ?
+                new Date(order.orderTime).toLocaleString('zh-CN') : '未知时间';
+
+            const statusText = order.status ? '已发货' : '未发货';
+            const statusClass = order.status ? 'status-delivered' : 'status-pending';
+
+            html += `
+                    <tr>
+                        <td><strong>${order.id}</strong></td>
+                        <td>${order.userName || '用户' + order.userId}</td>
+                        <td>${orderTime}</td>
+                        <td style="color: #ff4757; font-weight: bold;">
+                            ¥${order.totalAmount ? order.totalAmount.toFixed(2) : '0.00'}
+                        </td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td title="${order.address || ''}" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            ${order.address || '未设置'}
+                        </td>
+                        <td>
+                            <button class="action-btn btn-primary" onclick="viewOrderDetail(${order.id})">
+                                查看详情
+                            </button>
+                            ${!order.status ? `
+                                <button class="action-btn btn-success" onclick="deliverOrder(${order.id})">
+                                    发货
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+        });
+
+        html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+        container.innerHTML = html;
+    }
+
+    // ========== 显示无订单状态 ==========
+    function displayNoOrders() {
+        const container = document.getElementById('orderTableContainer');
+
+        container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h2 class="empty-title">暂无订单</h2>
+                    <p class="empty-desc">目前还没有任何订单，请等待用户下单</p >
+                    <button onclick="loadOrders()" class="action-btn btn-primary">刷新</button>
+                </div>
+            `;
+    }
+
+    // ========== 显示错误 ==========
+    function displayError(message) {
+        const container = document.getElementById('orderTableContainer');
+
+        container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">⚠️</div>
+                    <h2 class="empty-title">加载失败</h2>
+                    <p class="empty-desc">${message}</p >
+                    <button onclick="loadOrders()" class="action-btn btn-primary">重试</button>
+                </div>
+            `;
+    }
+
+    // ========== 查看订单详情 ==========
+    async function viewOrderDetail(orderId) {
+        try {
+            console.log('查看订单详情:', orderId);
+
+            const response = await fetch(`/admin/order/detail?orderId=${orderId}`);
+            const data = await response.json();
+
+            if (data.success) {
+                showOrderDetailModal(data.order, data.goods || []);
+            } else {
+                alert('加载订单详情失败: ' + data.message);
+            }
+        } catch (error) {
+            console.error('查看订单详情失败:', error);
+            alert('网络错误，请稍后重试');
+        }
+    }
+
+    // ========== 显示订单详情模态框 ==========
+    function showOrderDetailModal(order, goods) {
+        const modal = document.getElementById('orderDetailModal');
+        const modalBody = document.getElementById('modalBody');
+
+        const orderTime = order.orderTime ?
+            new Date(order.orderTime).toLocaleString('zh-CN') : '未知时间';
+
+        const statusText = order.status ? '已发货' : '未发货';
+        const statusClass = order.status ? 'status-delivered' : 'status-pending';
+
+        let html = `
+                <div style="margin-bottom: 24px;">
+                    <h3 style="color: #1a237e; margin-bottom: 16px;">订单基本信息</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                        <div>
+                            <strong>订单编号：</strong> ${order.id}
+                        </div>
+                        <div>
+                            <strong>下单用户：</strong> ${order.userName || '用户' + order.userId}
+                        </div>
+                        <div>
+                            <strong>下单时间：</strong> ${orderTime}
+                        </div>
+                        <div>
+                            <strong>订单状态：</strong>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div>
+                            <strong>订单金额：</strong>
+                            <span style="color: #ff4757; font-weight: bold;">
+                                ¥${order.totalAmount ? order.totalAmount.toFixed(2) : '0.00'}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <strong>收货地址：</strong> ${order.address || '未设置地址'}
+                    </div>
+                </div>
+            `;
+
+        if (goods.length > 0) {
+            html += `
+                    <div>
+                        <h3 style="color: #1a237e; margin-bottom: 16px;">商品信息 (${goods.length}件)</h3>
+                `;
+
+            goods.forEach(good => {
+                const price = good.goodPrice || 0;
+                const quantity = good.purchaseQuantity || 1;
+                const subtotal = price * quantity;
+
+                const placeholderText = encodeURIComponent(
+                    (good.goodName || '商品').substring(0, 2)
+                );
+                const placeholderUrl = `https://via.placeholder.com/60x60/667eea/ffffff?text=${placeholderText}`;
+
+                let imageUrl = good.goodPictureUrl || '';
+                if (imageUrl && imageUrl.startsWith('/static/images/')) {
+                    //imageUrl = imageUrl.replace('/static/images/', '/images/');
+                }
+
+                html += `
+                        <div class="goods-item">
+                            <img src="${imageUrl || placeholderUrl}"
+                                 alt="${good.goodName || '商品'}"
+                                 class="goods-image"
+                                 onerror="this.onerror=null; this.src='${placeholderUrl}'">
+                            <div class="goods-info">
+                                <div class="goods-name">${good.goodName || '未命名商品'}</div>
+                                <div class="goods-detail">
+                                    <span>单价：¥${price.toFixed(2)}</span>
+                                    <span>数量：${quantity}</span>
+                                    <span>小计：¥${subtotal.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            html += `</div>`;
+        }
+
+        // 添加操作按钮
+        html += `
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee; display: flex; gap: 12px;">
+                    <button class="action-btn btn-primary" onclick="closeModal()">
+                        关闭
+                    </button>
+                    ${!order.status ? `
+                        <button class="action-btn btn-success" onclick="deliverOrder(${order.id}); closeModal();">
+                            确认发货
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+        modalBody.innerHTML = html;
+        modal.style.display = 'flex';
+    }
+
+    // ========== 发货操作 ==========
+    async function deliverOrder(orderId) {
+        if (!confirm(`确定要将订单 ${orderId} 标记为已发货吗？`)) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/order/admin/order/deliver', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `orderId=${orderId}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert('发货成功！');
+                loadOrders(); // 刷新订单列表
+            } else {
+                alert('发货失败: ' + data.message);
+            }
+        } catch (error) {
+            console.error('发货失败:', error);
+            alert('网络错误，请稍后重试');
+        }
+    }
+
+    // ========== 关闭模态框 ==========
+    function closeModal() {
+        const modal = document.getElementById('orderDetailModal');
+        modal.style.display = 'none';
+    }
+
+    // ========== 刷新订单 ==========
+    function refreshOrders() {
+        loadOrders();
+    }
+
+    // ========== 管理员退出 ==========
+    async function adminLogout() {
+        try {
+            const response = await fetch('/user/logout');
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.href = '/login.html';
+            }
+        } catch (error) {
+            console.error('退出失败:', error);
+            alert('退出失败');
+        }
+    }
+
+    // ========== 点击模态框外部关闭 ==========
+    window.onclick = function(event) {
+        const modal = document.getElementById('orderDetailModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+</script>
+</body>
+</html>

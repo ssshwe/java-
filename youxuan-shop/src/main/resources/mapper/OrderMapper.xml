@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yxshop.mapper.OrderMapper">
+
+    <insert id="insertOrderGoods" parameterType="list">
+        INSERT INTO orders_goods (order_id, good_id, purchase_quantity)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.goodId}, #{item.purchaseQuantity})
+        </foreach>
+    </insert>
+
+</mapper>

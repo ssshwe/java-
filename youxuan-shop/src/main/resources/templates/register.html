@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 优选商城</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .register-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .register-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<!-- 头部导航 -->
+<div class="header">
+    <a href="index.html" class="logo">优选商城</a >
+</div>
+
+<!-- 注册表单 -->
+<div class="register-container">
+    <h2 class="register-title">用户注册</h2>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="username">用户名 *</label>
+            <input type="text" id="username" name="username" class="form-control" required>
+            <div class="error-message" id="usernameError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">密码 *</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+            <div class="error-message" id="passwordError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">确认密码 *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required>
+            <div class="error-message" id="confirmPasswordError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="address">收货地址 *</label>
+            <input type="text" id="address" name="address" class="form-control" required>
+            <div class="error-message" id="addressError"></div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">注册</button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+        </div>
+
+        <div class="login-link">
+            已有账号？<a href="/login.html">立即登录</a >
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('registerForm');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const address = document.getElementById('address').value;
+
+            // 清空错误信息
+            clearErrors();
+
+            // 验证输入
+            let hasError = false;
+
+            if (!username) {
+                showError('usernameError', '请输入用户名');
+                hasError = true;
+            } else if (username.length < 3) {
+                showError('usernameError', '用户名至少3个字符');
+                hasError = true;
+            }
+
+            if (!password) {
+                showError('passwordError', '请输入密码');
+                hasError = true;
+            } else if (password.length < 6) {
+                showError('passwordError', '密码至少6个字符');
+                hasError = true;
+            }
+
+            if (!confirmPassword) {
+                showError('confirmPasswordError', '请确认密码');
+                hasError = true;
+            } else if (password !== confirmPassword) {
+                showError('confirmPasswordError', '两次输入的密码不一致');
+                hasError = true;
+            }
+
+            if (!address) {
+                showError('addressError', '请输入收货地址');
+                hasError = true;
+            }
+
+            if (hasError) {
+                return;
+            }
+
+            // 发送注册请求
+            try {
+                const response = await fetch('/user/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `name=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&address=${encodeURIComponent(address)}`
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess('注册成功！3秒后跳转到登录页面...');
+
+                    // 3秒后跳转到登录页面
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 3000);
+                } else {
+                    showError('usernameError', data.message || '注册失败');
+                }
+            } catch (error) {
+                console.error('注册失败:', error);
+                showError('usernameError', '网络错误，请稍后重试');
+            }
+        });
+    });
+
+    function showError(elementId, message) {
+        const element = document.getElementById(elementId);
+        element.textContent = message;
+        element.style.display = 'block';
+    }
+
+    function showSuccess(message) {
+        const element = document.getElementById('successMessage');
+        element.textContent = message;
+        element.style.display = 'block';
+        element.style.color = '#28a745';
+    }
+
+    function clearErrors() {
+        const errors = document.querySelectorAll('.error-message');
+        errors.forEach(error => {
+            error.textContent = '';
+            error.style.display = 'none';
+        });
+
+        document.getElementById('successMessage').style.display = 'none';
+    }
+
+    function resetForm() {
+        document.getElementById('registerForm').reset();
+        clearErrors();
+    }
+</script>
+</body>
+</html>
