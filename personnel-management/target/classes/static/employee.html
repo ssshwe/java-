@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人事管理信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>人事管理信息系统</h1>
+    </div>
+
+    <div class="nav">
+        <button onclick="showEmployeePage()">员工管理</button>
+        <button onclick="showDepartmentPage()">部门管理</button>
+        <button onclick="showAttendancePage()">考勤管理</button>
+        <button onclick="showOvertimePage()">加班管理</button>
+        <button onclick="showSalaryPage()">薪酬管理</button>
+    </div>
+
+    <!-- 员工管理页面 -->
+    <div id="employee-page">
+        <div class="search-form">
+            <h3>员工查询</h3>
+            <div class="form-group">
+                <label>姓名:</label>
+                <input type="text" id="search-name" placeholder="输入员工姓名">
+            </div>
+            <div class="form-group">
+                <label>性别:</label>
+                <select id="search-gender">
+                    <option value="">全部</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>入职时间从:</label>
+                <input type="date" id="search-hireDateStart">
+            </div>
+            <div class="form-group">
+                <label>到:</label>
+                <input type="date" id="search-hireDateEnd">
+            </div>
+            <button class="search-btn" onclick="searchEmployees()">查询</button>
+            <button class="search-btn" onclick="resetSearch()">重置</button>
+            <button class="search-btn" onclick="showAddEmployeeModal()" style="background-color: #3498db;">新增员工</button>
+        </div>
+
+        <div class="table-container">
+            <h3>员工列表</h3>
+            <button class="batch-btn" onclick="batchDelete()">批量删除</button>
+            <div id="message"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all" onclick="selectAll()"></th>
+                    <th>编号</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>部门</th>
+                    <th>职位</th>
+                    <th>入职日期</th>
+                    <th>薪资</th>
+                    <th>最后操作时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="employee-table-body">
+                <!-- 员工数据将通过JS动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 部门管理页面 -->
+    <div id="department-page" style="display: none;">
+        <div class="search-form">
+            <h3>部门管理</h3>
+            <button class="search-btn" onclick="showAddDepartmentModal()" style="background-color: #3498db;">新增部门</button>
+        </div>
+
+        <div class="table-container">
+            <h3>部门列表</h3>
+            <div id="department-message"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>部门名称</th>
+                    <th>描述</th>
+                    <th>创建时间</th>
+                    <th>最后更新时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="department-table-body">
+                <!-- 部门数据将通过JS动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 考勤管理页面 -->
+    <div id="attendance-page" style="display: none;">
+        <div class="search-form">
+            <h3>考勤管理</h3>
+            <div class="form-group">
+                <label>员工:</label>
+                <select id="attendance-employee">
+                    <option value="">全部员工</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>考勤日期从:</label>
+                <input type="date" id="attendance-start-date">
+            </div>
+            <div class="form-group">
+                <label>到:</label>
+                <input type="date" id="attendance-end-date">
+            </div>
+            <button class="search-btn" onclick="searchAttendances()">查询</button>
+            <button class="search-btn" onclick="showAddAttendanceModal()" style="background-color: #3498db;">新增考勤</button>
+            <button class="search-btn" onclick="showCheckInModal()" style="background-color: #2ecc71;">打卡上班</button>
+            <button class="search-btn" onclick="showCheckOutModal()" style="background-color: #e74c3c;">打卡下班</button>
+        </div>
+
+        <div class="table-container">
+            <h3>考勤记录列表</h3>
+            <button class="batch-btn" onclick="batchDeleteAttendances()">批量删除</button>
+            <div id="attendance-message"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="attendance-select-all" onclick="selectAllAttendances()"></th>
+                    <th>序号</th>
+                    <th>员工姓名</th>
+                    <th>考勤日期</th>
+                    <th>上班时间</th>
+                    <th>下班时间</th>
+                    <th>工作小时</th>
+                    <th>状态</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                <!-- 考勤数据将通过JS动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 加班管理页面 -->
+    <div id="overtime-page" style="display: none;">
+        <div class="search-form">
+            <h3>加班管理</h3>
+            <div class="form-group">
+                <label>员工:</label>
+                <select id="overtime-employee">
+                    <option value="">全部员工</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>加班日期从:</label>
+                <input type="date" id="overtime-start-date">
+            </div>
+            <div class="form-group">
+                <label>到:</label>
+                <input type="date" id="overtime-end-date">
+            </div>
+            <div class="form-group">
+                <label>状态:</label>
+                <select id="overtime-status">
+                    <option value="">全部状态</option>
+                    <option value="待审批">待审批</option>
+                    <option value="已批准">已批准</option>
+                    <option value="已拒绝">已拒绝</option>
+                </select>
+            </div>
+            <button class="search-btn" onclick="searchOvertimes()">查询</button>
+            <button class="search-btn" onclick="showAddOvertimeModal()" style="background-color: #3498db;">申请加班</button>
+        </div>
+
+        <div class="table-container">
+            <h3>加班记录列表</h3>
+            <button class="batch-btn" onclick="batchDeleteOvertimes()">批量删除</button>
+            <div id="overtime-message"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="overtime-select-all" onclick="selectAllOvertimes()"></th>
+                    <th>序号</th>
+                    <th>员工姓名</th>
+                    <th>加班日期</th>
+                    <th>开始时间</th>
+                    <th>结束时间</th>
+                    <th>加班小时</th>
+                    <th>原因</th>
+                    <th>状态</th>
+                    <th>审批备注</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="overtime-table-body">
+                <!-- 加班数据将通过JS动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 薪酬管理页面 -->
+    <div id="salary-page" style="display: none;">
+        <div class="search-form">
+            <h3>薪酬管理</h3>
+            <div class="form-group">
+                <label>员工:</label>
+                <select id="salary-employee">
+                    <option value="">全部员工</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>发薪月份:</label>
+                <input type="month" id="salary-month">
+            </div>
+            <button class="search-btn" onclick="searchSalaryDetails()">查询</button>
+            <button class="search-btn" onclick="showAddSalaryModal()" style="background-color: #3498db;">新增薪酬</button>
+            <button class="search-btn" onclick="generateSalary()" style="background-color: #9b59b6;">生成薪酬</button>
+        </div>
+
+        <div class="table-container">
+            <h3>薪酬明细列表</h3>
+            <button class="batch-btn" onclick="batchDeleteSalaryDetails()">批量删除</button>
+            <div id="salary-message"></div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="salary-select-all" onclick="selectAllSalaryDetails()"></th>
+                    <th>序号</th>
+                    <th>员工姓名</th>
+                    <th>发薪月份</th>
+                    <th>基本工资</th>
+                    <th>岗位津贴</th>
+                    <th>绩效奖金</th>
+                    <th>加班费</th>
+                    <th>考勤扣款</th>
+                    <th>其他扣款</th>
+                    <th>应发工资</th>
+                    <th>个人所得税</th>
+                    <th>实发工资</th>
+                    <th>发放日期</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="salary-table-body">
+                <!-- 薪酬数据将通过JS动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑员工模态框 -->
+<div id="employee-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEmployeeModal()">&times;</span>
+        <h3 id="modal-title">新增员工</h3>
+        <div id="employee-form">
+            <input type="hidden" id="employee-id">
+            <div class="form-row">
+                <label>姓名:</label>
+                <input type="text" id="employee-name" required placeholder="请输入姓名">
+            </div>
+            <div class="form-row">
+                <label>性别:</label>
+                <select id="employee-gender" required>
+                    <option value="">请选择</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>部门:</label>
+                <select id="employee-department" required>
+                    <option value="">请选择部门</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>职位:</label>
+                <input type="text" id="employee-position" placeholder="请输入职位">
+            </div>
+            <div class="form-row">
+                <label>入职日期:</label>
+                <input type="date" id="employee-hireDate">
+            </div>
+            <div class="form-row">
+                <label>薪资:</label>
+                <input type="number" id="employee-salary" step="0.01" placeholder="请输入薪资">
+            </div>
+            <button class="submit-btn" onclick="saveEmployee()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑部门模态框 -->
+<div id="department-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDepartmentModal()">&times;</span>
+        <h3 id="department-modal-title">新增部门</h3>
+        <div id="department-form">
+            <input type="hidden" id="department-id">
+            <div class="form-row">
+                <label>部门名称:</label>
+                <input type="text" id="department-name" required placeholder="请输入部门名称">
+            </div>
+            <div class="form-row">
+                <label>描述:</label>
+                <textarea id="department-description" rows="3" placeholder="请输入部门描述"></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveDepartment()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 添加考勤模态框 -->
+<div id="attendance-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeAttendanceModal()">&times;</span>
+        <h3 id="attendance-modal-title">新增考勤记录</h3>
+        <div id="attendance-form">
+            <input type="hidden" id="attendance-id">
+            <div class="form-row">
+                <label>员工:</label>
+                <select id="attendance-employee-select" required>
+                    <option value="">请选择员工</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>考勤日期:</label>
+                <input type="date" id="attendance-date" required>
+            </div>
+            <div class="form-row">
+                <label>上班时间:</label>
+                <input type="datetime-local" id="attendance-check-in">
+            </div>
+            <div class="form-row">
+                <label>下班时间:</label>
+                <input type="datetime-local" id="attendance-check-out">
+            </div>
+            <div class="form-row">
+                <label>状态:</label>
+                <select id="attendance-status">
+                    <option value="正常">正常</option>
+                    <option value="迟到">迟到</option>
+                    <option value="早退">早退</option>
+                    <option value="迟到早退">迟到早退</option>
+                    <option value="请假">请假</option>
+                    <option value="旷工">旷工</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>备注:</label>
+                <textarea id="attendance-remarks" rows="3"></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveAttendance()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 打卡上班模态框 -->
+<div id="check-in-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeCheckInModal()">&times;</span>
+        <h3>打卡上班</h3>
+        <div id="check-in-form">
+            <div class="form-row">
+                <label>选择员工:</label>
+                <select id="check-in-employee" required>
+                    <option value="">请选择员工</option>
+                </select>
+            </div>
+            <button class="submit-btn" onclick="checkIn()">打卡上班</button>
+        </div>
+    </div>
+</div>
+
+<!-- 打卡下班模态框 -->
+<div id="check-out-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeCheckOutModal()">&times;</span>
+        <h3>打卡下班</h3>
+        <div id="check-out-form">
+            <div class="form-row">
+                <label>选择员工:</label>
+                <select id="check-out-employee" required>
+                    <option value="">请选择员工</option>
+                </select>
+            </div>
+            <button class="submit-btn" onclick="checkOut()">打卡下班</button>
+        </div>
+    </div>
+</div>
+
+<!-- 添加加班模态框 -->
+<div id="overtime-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeOvertimeModal()">&times;</span>
+        <h3 id="overtime-modal-title">申请加班</h3>
+        <div id="overtime-form">
+            <input type="hidden" id="overtime-id">
+            <div class="form-row">
+                <label>员工:</label>
+                <select id="overtime-employee-select" required>
+                    <option value="">请选择员工</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>加班日期:</label>
+                <input type="date" id="overtime-date" required>
+            </div>
+            <div class="form-row">
+                <label>开始时间:</label>
+                <input type="datetime-local" id="overtime-start-time" required>
+            </div>
+            <div class="form-row">
+                <label>结束时间:</label>
+                <input type="datetime-local" id="overtime-end-time" required>
+            </div>
+            <div class="form-row">
+                <label>加班原因:</label>
+                <textarea id="overtime-reason" rows="3" required></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveOvertime()">提交申请</button>
+        </div>
+    </div>
+</div>
+
+<!-- 审批加班模态框 -->
+<div id="approve-overtime-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeApproveOvertimeModal()">&times;</span>
+        <h3>审批加班申请</h3>
+        <div id="approve-overtime-form">
+            <input type="hidden" id="approve-overtime-id">
+            <div class="form-row">
+                <label>审批结果:</label>
+                <select id="approve-result">
+                    <option value="true">批准</option>
+                    <option value="false">拒绝</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>审批备注:</label>
+                <textarea id="approve-remarks" rows="3"></textarea>
+            </div>
+            <button class="submit-btn" onclick="approveOvertime()">提交审批</button>
+        </div>
+    </div>
+</div>
+
+<!-- 添加薪酬模态框 -->
+<div id="salary-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeSalaryModal()">&times;</span>
+        <h3 id="salary-modal-title">新增薪酬明细</h3>
+        <div id="salary-form">
+            <input type="hidden" id="salary-id">
+            <div class="form-row">
+                <label>员工:</label>
+                <select id="salary-employee-select" required>
+                    <option value="">请选择员工</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>发薪月份:</label>
+                <input type="month" id="salary-month-input" required>
+            </div>
+            <div class="form-row">
+                <label>基本工资:</label>
+                <input type="number" step="0.01" id="salary-base">
+            </div>
+            <div class="form-row">
+                <label>岗位津贴:</label>
+                <input type="number" step="0.01" id="salary-allowance">
+            </div>
+            <div class="form-row">
+                <label>绩效奖金:</label>
+                <input type="number" step="0.01" id="salary-bonus">
+            </div>
+            <div class="form-row">
+                <label>加班费:</label>
+                <input type="number" step="0.01" id="salary-overtime-pay">
+            </div>
+            <div class="form-row">
+                <label>考勤扣款:</label>
+                <input type="number" step="0.01" id="salary-attendance-deduction">
+            </div>
+            <div class="form-row">
+                <label>其他扣款:</label>
+                <input type="number" step="0.01" id="salary-other-deduction">
+            </div>
+            <div class="form-row">
+                <label>个人所得税:</label>
+                <input type="number" step="0.01" id="salary-tax">
+            </div>
+            <div class="form-row">
+                <label>发放日期:</label>
+                <input type="date" id="salary-payment-date">
+            </div>
+            <div class="form-row">
+                <label>备注:</label>
+                <textarea id="salary-remarks" rows="3"></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveSalaryDetail()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>
